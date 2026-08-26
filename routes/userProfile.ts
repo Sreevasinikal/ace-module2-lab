@@ -58,6 +58,14 @@ export function getUserProfile () {
         if (!code) {
           throw new Error('Username is null')
         }
+        const isSafeArithmetic = /^[0-9\s+\-*/().]*$/.test(code)
+        const isSafeSingleQuote = /^'(?:[^'\\]|\\.)*'$/.test(code)
+        const isSafeDoubleQuote = /^"(?:[^"\\]|\\.)*"$/.test(code)
+        const isSafeTemplateLiteral = /^`(?:[^`\\$]|\$(?!{)|\\.)*`$/.test(code)
+
+        if (!isSafeArithmetic && !isSafeSingleQuote && !isSafeDoubleQuote && !isSafeTemplateLiteral) {
+          throw new Error('Unsafe code execution blocked')
+        }
         username = eval(code) // eslint-disable-line no-eval
       } catch (err) {
         username = '\\' + username
